@@ -1,17 +1,15 @@
-# Gohan Michoacano — Menú Digital para GitHub Pages
+# Menú Digital para GitHub Pages
 
-Proyecto estático en **HTML, CSS y JavaScript** configurado para **Gohan Michoacano**, con envío de pedidos formateados por **WhatsApp**.
+Plantilla ligera y responsiva lista para publicar tu menú en **GitHub Pages** con carrito de compras conectado a WhatsApp.
 
-## Funciones incluidas
-- Portada, buscador instantáneo y filtros por categoría.
-- Selección de opción principal, **extras con costo adicional** (`extras`) y notas por platillo.
-- Cálculo automático de **subtotal**, **costo de envío a domicilio** (con opción de envío gratis a partir de cierto monto) y **cambio estimado en efectivo**.
-- Botón **"Repetir último"** guardado localmente en el navegador del cliente tras enviar un pedido.
-- Vista previa del mensaje, botón para copiar el texto y envío directo a **WhatsApp**.
+## Estructura del proyecto
+- `index.html`: Estructura del menú y platillos.
+- `styles.css`: Diseño visual, colores y adaptación móvil.
+- `script.js`: Lógica del carrito y envío de pedidos por WhatsApp.
+- `img/`: Carpeta donde puedes guardar tus propias fotografías y logotipo.
 
-## Cómo editar tu carta y precios
-Abre `menu-data.js` y modifica `RESTAURANT_CONFIG`:
-- `name`, `subtitle`, `badge`, `hours`: Datos del local.
-- `whatsappNumber`: Tu número con código de país sin `+` ni espacios (ejemplo para México: `"5214420000000"`).
-- `deliveryFee` y `freeDeliveryFrom`: Costo de envío a domicilio y umbral de envío gratis.
-- `categories` e `items`: Tus categorías, platillos, precios y extras.
+## Cómo publicarlo en GitHub Pages
+1. Descomprime este archivo `.zip` y sube todos los archivos a un repositorio público en GitHub.
+2. En `script.js`, cambia `TELEFONO_WHATSAPP` por tu número real (ejemplo: `5214421234567`).
+3. En tu repositorio, ve a **Settings** > **Pages**.
+4. En **Source / Branch**, selecciona `main` y la carpeta `/ (root)`, luego haz clic en **Save**.
