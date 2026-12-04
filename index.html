@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menú Digital y Pedidos por WhatsApp</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <span id="store-badge" class="badge">Abierto hoy</span>
+        <h1 id="store-name">Nombre del Restaurante</h1>
+        <p id="store-subtitle" class="subtitle">Carta digital, personalización de platillos y envío rápido por WhatsApp.</p>
+        <p id="store-hours" class="meta"></p>
+      </div>
+      <div class="hero-actions">
+        <a href="#menu-section" class="btn btn-primary">Ver menú</a>
+        <button type="button" id="open-cart-hero" class="btn btn-secondary">
+          Pedido (<span id="hero-cart-count">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="menu-section" class="container main-layout">
+    <section class="catalog-column" aria-label="Catálogo del menú">
+      <div class="catalog-toolbar">
+        <h2>Menú</h2>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Buscar platillo, ingrediente o bebida..."
+          aria-label="Buscar en el menú"
+        />
+      </div>
+
+      <nav id="category-tabs" class="category-tabs" aria-label="Categorías del menú"></nav>
+
+      <div id="menu-grid" class="menu-grid"></div>
+    </section>
+
+    <aside id="order-panel" class="order-panel" aria-label="Resumen de pedido">
+      <div class="order-header">
+        <h2>Tu pedido</h2>
+        <button type="button" id="clear-cart-btn" class="link-btn">Vaciar</button>
+      </div>
+
+      <div id="cart-items" class="cart-items"></div>
+
+      <div class="customer-form">
+        <label class="field">
+          <span>Tipo de entrega</span>
+          <select id="delivery-type">
+            <option value="Para recoger">Para recoger en local</option>
+            <option value="A domicilio">A domicilio</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Tu nombre</span>
+          <input type="text" id="customer-name" placeholder="Ej. Carlos Pérez" />
+        </label>
+
+        <label id="address-field" class="field hidden">
+          <span>Dirección de entrega</span>
+          <input type="text" id="customer-address" placeholder="Calle, número, colonia y referencias" />
+        </label>
+
+        <label class="field">
+          <span>Método de pago</span>
+          <select id="payment-method">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+            <option value="Tarjeta">Tarjeta</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Nota general del pedido (opcional)</span>
+          <textarea id="order-note" rows="2" placeholder="Ej. Sin cubiertos, pedir cambio de $200..."></textarea>
+        </label>
+      </div>
+
+      <div class="order-summary">
+        <div class="summary-row total-row">
+          <span>Total estimado</span>
+          <strong id="order-total">$0.00</strong>
+        </div>
+
+        <label class="field">
+          <span>Vista previa del mensaje de WhatsApp</span>
+          <textarea id="wa-preview" class="wa-preview" rows="7" readonly></textarea>
+        </label>
+
+        <div class="order-actions">
+          <button type="button" id="copy-wa-btn" class="btn btn-secondary">Copiar mensaje</button>
+          <a id="send-wa-btn" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+            Enviar por WhatsApp
+          </a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p id="footer-info">Listo para publicar en GitHub Pages.</p>
+      <span id="footer-phone"></span>
+    </div>
+  </footer>
+
+  <script src="menu-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
