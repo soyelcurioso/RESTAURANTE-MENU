@@ -1,168 +1,323 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Restaurante - Menú Digital</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gohan Michoacano — Menú Digital y Pedidos por WhatsApp</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-
-  <!-- Barra superior -->
-  <header>
-    <div class="header-brand">
-      <img src="https://via.placeholder.com/80" alt="Logo">
-      <span>Mi Restaurante</span>
+  <!-- Barra superior fija -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-mini">
+        <span class="brand-dot"></span>
+        <strong id="topbar-name">Gohan Michoacano</strong>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="open-loyalty-btn" class="pill-btn">
+          ★ Sellos (<span id="loyalty-count-mini">0</span>/<span id="loyalty-goal-mini">8</span>)
+        </button>
+        <button type="button" id="open-cart-btn" class="cart-pill-btn">
+          🛒 Pedido <span id="topbar-cart-count" class="cart-badge">0</span>
+        </button>
+      </div>
     </div>
-    <button class="cart-btn" onclick="toggleCart()">
-      🛍️ <span id="cart-count">0</span>
-    </button>
   </header>
 
-  <div class="container">
-    <!-- Portada -->
-    <div class="cover">
-      <img class="banner" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80" alt="Portada">
-      <img class="logo-circle" src="https://via.placeholder.com/150" alt="Logo del negocio">
-    </div>
-
-    <!-- Información del negocio -->
-    <div class="info-section">
-      <h1>Mi Restaurante</h1>
-      <div class="subtitle">
-        <span>Mexicana & Antojitos</span>
-        <span class="badge-open">Abierto</span>
-      </div>
-      <div class="meta">
-        <span>⭐ 4.9</span>
-        <span>•</span>
-        <span class="green">🛵 Envío gratis</span>
-        <span>•</span>
-        <span>Horario: 1:00 PM - 10:00 PM</span>
-      </div>
-      <div class="payments">
-        <span class="pay-tag">💵 Efectivo</span>
-        <span class="pay-tag">💳 Tarjeta</span>
-        <span class="pay-tag">🏦 Transferencia</span>
+  <!-- Portada del restaurante -->
+  <section class="store-hero">
+    <div id="hero-banner" class="hero-cover"></div>
+    <div class="container hero-card-wrap">
+      <div class="store-profile-card">
+        <div class="store-logo" id="store-logo">GM</div>
+        <div class="store-info">
+          <div class="store-title-row">
+            <h1 id="store-name">Gohan Michoacano</h1>
+            <span id="store-status" class="status-pill">Abierto</span>
+          </div>
+          <p id="store-tagline" class="store-tagline">Sushi, gohan y especialidades • Michoacán</p>
+          <div class="store-meta-row">
+            <span id="store-rating">★ 4.9</span>
+            <span>•</span>
+            <span id="store-delivery-badge">Envío y para recoger</span>
+            <span>•</span>
+            <span id="store-count-badge">0 platillos</span>
+          </div>
+          <div id="payment-badges" class="payment-badges"></div>
+        </div>
       </div>
     </div>
+  </section>
 
-    <!-- Navegación rápida -->
-    <nav class="categories">
-      <a href="#hamburguesas" class="cat-pill">Hamburguesas</a>
-      <a href="#hotdogs" class="cat-pill">Hot dogs</a>
-      <a href="#snacks" class="cat-pill">Snacks</a>
-      <a href="#bebidas" class="cat-pill">Bebidas</a>
-    </nav>
-
-    <!-- Sección 1: Hamburguesas -->
-    <section id="hamburguesas" class="menu-section">
-      <h2>Hamburguesas</h2>
-
-      <div class="item-card">
-        <div class="item-info">
-          <div>
-            <h3>Hamburguesa Sencilla</h3>
-            <p>Carne de res a la parrilla, queso amarillo y aderezos de la casa.</p>
-          </div>
-          <span class="item-price">$80 MXN</span>
-        </div>
-        <div class="item-media">
-          <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&q=80" alt="Hamburguesa">
-          <button class="add-btn" onclick="addToCart('Hamburguesa Sencilla', 80)">+</button>
-        </div>
+  <!-- Carrusel de Promociones -->
+  <section id="promos-section" class="container section-block">
+    <div class="section-header-row">
+      <div class="section-title-group">
+        <h2>🏷️ Promociones</h2>
+        <span id="promos-count-pill" class="count-pill">0 DISPONIBLES</span>
       </div>
-
-      <div class="item-card">
-        <div class="item-info">
-          <div>
-            <h3>Hamburguesa Doble Carne</h3>
-            <p>Doble porción de carne, queso parmesano, tocino y aderezos.</p>
-          </div>
-          <span class="item-price">$110 MXN</span>
-        </div>
-        <div class="item-media">
-          <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=300&q=80" alt="Hamburguesa Doble">
-          <button class="add-btn" onclick="addToCart('Hamburguesa Doble Carne', 110)">+</button>
-        </div>
+      <div class="carousel-arrows">
+        <button type="button" id="promo-prev" class="icon-circle-btn" aria-label="Promoción anterior">‹</button>
+        <button type="button" id="promo-next" class="icon-circle-btn" aria-label="Siguiente promoción">›</button>
       </div>
-    </section>
+    </div>
 
-    <!-- Sección 2: Hot dogs -->
-    <section id="hotdogs" class="menu-section">
-      <h2>Hot dogs</h2>
+    <div id="promos-track" class="promos-track"></div>
+    <div id="promos-dots" class="promos-dots"></div>
+  </section>
 
-      <div class="item-card">
-        <div class="item-info">
-          <div>
-            <h3>Hotdog Oaxaqueño</h3>
-            <p>Pan artesanal, salchicha de pavo, queso Oaxaca fundido y tocino.</p>
-          </div>
-          <span class="item-price">$35 MXN</span>
-        </div>
-        <div class="item-media">
-          <img src="https://images.unsplash.com/photo-1619740455993-9e612b1af08a?w=300&q=80" alt="Hotdog">
-          <button class="add-btn" onclick="addToCart('Hotdog Oaxaqueño', 35)">+</button>
-        </div>
+  <!-- Sección principal del Menú -->
+  <main id="menu-section" class="container section-block">
+    <div class="menu-header-bar">
+      <h2>Menú</h2>
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="Buscar rollo, gohan, bebida..."
+        aria-label="Buscar en el menú"
+      />
+    </div>
+
+    <nav id="category-tabs" class="category-tabs" aria-label="Categorías del menú"></nav>
+
+    <div id="menu-sections-container" class="menu-sections-container"></div>
+  </main>
+
+  <!-- Tarjeta de fidelidad -->
+  <section class="container section-block">
+    <div class="loyalty-banner">
+      <div>
+        <span class="loyalty-eyebrow">★ Tarjeta de fidelidad • Gohan Michoacano</span>
+        <h3 id="loyalty-title">Junta 8 sellos y gana un premio gratis</h3>
+        <p id="loyalty-desc">Cada pedido confirmado suma 1 sello en este dispositivo.</p>
+        <div id="loyalty-stamps" class="loyalty-stamps"></div>
       </div>
-    </section>
-
-    <!-- Sección 3: Snacks -->
-    <section id="snacks" class="menu-section">
-      <h2>Snacks</h2>
-
-      <div class="item-card">
-        <div class="item-info">
-          <div>
-            <h3>Papas Gajo</h3>
-            <p>Crujientes papas sazonadas con especias ahumadas y aderezo ranch.</p>
-          </div>
-          <span class="item-price">$60 MXN</span>
-        </div>
-        <div class="item-media">
-          <img src="https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=300&q=80" alt="Papas Gajo">
-          <button class="add-btn" onclick="addToCart('Papas Gajo', 60)">+</button>
-        </div>
+      <div class="loyalty-actions">
+        <strong id="loyalty-progress-text">0 de 8 sellos</strong>
+        <button type="button" id="reset-loyalty-btn" class="text-link-light">Reiniciar tarjeta</button>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Sección 4: Bebidas -->
-    <section id="bebidas" class="menu-section">
-      <h2>Bebidas</h2>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p id="footer-info">Gohan Michoacano · Pedidos directos por WhatsApp</p>
+      <span id="footer-phone"></span>
+    </div>
+  </footer>
 
-      <div class="item-card">
-        <div class="item-info">
-          <div>
-            <h3>Refresco en lata</h3>
-            <p>Lata bien fría de 355 ml (varios sabores disponibles).</p>
-          </div>
-          <span class="item-price">$20 MXN</span>
-        </div>
-        <div class="item-media">
-          <img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=300&q=80" alt="Refresco">
-          <button class="add-btn" onclick="addToCart('Refresco en lata', 20)">+</button>
-        </div>
+  <!-- Barra inferior flotante del carrito -->
+  <div id="floating-cart-bar" class="floating-cart-bar hidden">
+    <div class="container floating-cart-inner">
+      <div>
+        <strong id="floating-cart-items">0 productos</strong>
+        <span id="floating-cart-total">$0.00 MXN</span>
       </div>
-    </section>
-  </div>
-
-  <!-- Ventana emergente del pedido -->
-  <div class="modal-backdrop" id="cart-modal" onclick="if(event.target===this) toggleCart()">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Tu pedido</h3>
-        <button class="close-btn" onclick="toggleCart()">✕</button>
-      </div>
-      <div id="cart-items"></div>
-      <div class="cart-total-row">
-        <span>Total:</span>
-        <span id="cart-total">$0 MXN</span>
-      </div>
-      <input type="text" id="order-address" class="customer-note" placeholder="Tu nombre y dirección de entrega (o mesa)...">
-      <button class="wa-btn" onclick="sendWhatsApp()">Enviar pedido por WhatsApp</button>
+      <button type="button" id="floating-open-cart" class="btn btn-primary">Ver pedido</button>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <!-- Modal 1: Personalizador de Combo / Producto con pasos -->
+  <div id="customizer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cust-title">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <div>
+          <span class="modal-eyebrow">PERSONALIZA TU ORDEN</span>
+          <h3 id="cust-title">Combo</h3>
+          <span id="cust-price" class="modal-price">$0.00</span>
+        </div>
+        <button type="button" id="close-customizer" class="icon-circle-btn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div id="cust-progress-wrap" class="progress-wrap">
+        <div class="progress-bar-bg">
+          <div id="cust-progress-fill" class="progress-bar-fill"></div>
+        </div>
+        <span id="cust-progress-text" class="progress-label">0 de 0 opciones seleccionadas</span>
+      </div>
+
+      <div id="cust-steps-container" class="modal-body-scroll"></div>
+
+      <div class="modal-footer-sticky">
+        <div class="qty-stepper">
+          <button type="button" id="cust-qty-dec" class="qty-btn">−</button>
+          <span id="cust-qty-val">1</span>
+          <button type="button" id="cust-qty-inc" class="qty-btn">+</button>
+        </div>
+        <button type="button" id="cust-confirm-btn" class="btn btn-primary btn-block">
+          Agregar al pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Drawer de Checkout y Resumen de Pedido -->
+  <div id="cart-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cart-modal-title">
+    <div class="modal-sheet modal-sheet-wide">
+      <div class="modal-top">
+        <div>
+          <span class="modal-eyebrow" id="cart-store-eyebrow">Gohan Michoacano</span>
+          <h3 id="cart-modal-title">Tu pedido</h3>
+        </div>
+        <div class="modal-top-actions">
+          <button type="button" id="clear-cart-btn" class="link-danger">Vaciar</button>
+          <button type="button" id="close-cart" class="icon-circle-btn" aria-label="Cerrar">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body-scroll">
+        <div id="cart-items-list" class="cart-items-list"></div>
+
+        <div id="checkout-form-area" class="checkout-form-area">
+          <!-- ¿Cómo recibes tu orden? -->
+          <div class="form-group">
+            <label class="group-label">¿CÓMO RECIBES TU ORDEN?</label>
+            <div class="segmented-grid">
+              <button type="button" class="seg-btn active" data-delivery="A domicilio">🛵 A domicilio</button>
+              <button type="button" class="seg-btn" data-delivery="Recoger aquí">🏪 Recoger aquí</button>
+            </div>
+          </div>
+
+          <!-- ¿Cuándo quieres tu pedido? -->
+          <div class="form-group">
+            <label class="group-label">¿CUÁNDO QUIERES TU PEDIDO?</label>
+            <div class="segmented-grid">
+              <button type="button" class="seg-btn active" data-timing="Lo antes posible">⚡ Lo antes posible</button>
+              <button type="button" class="seg-btn" data-timing="Programar hora">🕒 Programar hora</button>
+            </div>
+            <div id="schedule-time-wrap" class="hidden mt-8">
+              <input type="time" id="scheduled-time" class="input-control" />
+            </div>
+          </div>
+
+          <!-- Tus datos -->
+          <div class="form-group">
+            <label class="group-label">TUS DATOS</label>
+            <input type="text" id="customer-name" class="input-control" placeholder="Tu nombre *" />
+            <input
+              type="tel"
+              id="customer-phone"
+              class="input-control mt-8"
+              maxlength="10"
+              inputmode="numeric"
+              placeholder="Tu WhatsApp (10 dígitos) *"
+            />
+          </div>
+
+          <!-- Dirección si es a domicilio -->
+          <div id="address-group" class="form-group">
+            <label class="group-label">DIRECCIÓN DE ENTREGA</label>
+            <input
+              type="text"
+              id="customer-address"
+              class="input-control"
+              placeholder="Calle, número, colonia y referencias *"
+            />
+          </div>
+
+          <!-- Método de pago -->
+          <div class="form-group">
+            <label class="group-label">MÉTODO DE PAGO</label>
+            <select id="payment-method" class="input-control"></select>
+          </div>
+
+          <!-- Notas especiales -->
+          <div class="form-group">
+            <label class="group-label">NOTAS ESPECIALES</label>
+            <textarea
+              id="order-notes"
+              class="input-control"
+              rows="2"
+              placeholder="Ej. Sin cebolla, salsa aparte, cambio de $500..."
+            ></textarea>
+          </div>
+
+          <!-- Totales -->
+          <div class="totals-box">
+            <div class="total-line">
+              <span>Subtotal</span>
+              <span id="summary-subtotal">$0.00</span>
+            </div>
+            <div class="total-line">
+              <span>Costo de envío</span>
+              <span id="summary-shipping">$0.00</span>
+            </div>
+            <div class="total-line grand-total">
+              <span>Total</span>
+              <strong id="summary-total">$0.00 MXN</strong>
+            </div>
+          </div>
+
+          <!-- Vista previa WhatsApp -->
+          <div class="form-group">
+            <label class="group-label">VISTA PREVIA DEL MENSAJE WHATSAPP</label>
+            <textarea id="wa-preview" class="wa-preview" rows="6" readonly></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-sticky footer-col">
+        <button type="button" id="submit-order-btn" class="btn btn-primary btn-block">
+          Confirmar y enviar por WhatsApp
+        </button>
+        <button type="button" id="copy-msg-btn" class="btn btn-secondary btn-block">
+          Copiar resumen del pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Pantalla de Confirmación / Seguimiento y Palabra Clave -->
+  <div id="tracking-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="track-title">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <div>
+          <span class="modal-eyebrow" id="track-order-id">PEDIDO #GM0000</span>
+          <h3 id="track-title">Orden solicitada</h3>
+        </div>
+        <button type="button" id="close-tracking" class="icon-circle-btn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body-scroll">
+        <div class="status-card">
+          <div class="status-steps">
+            <span class="step-bar active"></span>
+            <span class="step-bar"></span>
+            <span class="step-bar"></span>
+            <span class="step-bar"></span>
+          </div>
+          <p class="status-sub">Tu orden está lista para enviarse o confirmarse en WhatsApp.</p>
+          <div class="keyword-box">
+            <span>Palabra clave de tu pedido:</span>
+            <strong id="track-keyword">GOHAN1234</strong>
+          </div>
+        </div>
+
+        <div class="loyalty-card-mini">
+          <strong>★ ¡Sumaste 1 sello en Gohan Michoacano!</strong>
+          <p id="track-loyalty-status">Llevas 1 de 8 sellos para tu recompensa.</p>
+        </div>
+
+        <div class="form-group">
+          <label class="group-label">RESUMEN GENERADO</label>
+          <textarea id="track-summary-text" class="wa-preview" rows="6" readonly></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer-sticky footer-col">
+        <a id="track-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-block">
+          Abrir WhatsApp con mi pedido
+        </a>
+        <button type="button" id="track-done-btn" class="btn btn-secondary btn-block">Volver al menú</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="menu-data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

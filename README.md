@@ -1,15 +1,18 @@
-# Menú Digital para GitHub Pages
+# Gohan Michoacano — Menú Digital y Pedidos por WhatsApp
 
-Plantilla ligera y responsiva lista para publicar tu menú en **GitHub Pages** con carrito de compras conectado a WhatsApp.
+Plantilla web lista para subir a **GitHub Pages**, inspirada en el flujo de pedido por pasos y promociones:
+- **Portada de restaurante:** Nombre **Gohan Michoacano**, estado, calificación, métodos de pago y barra fija.
+- **Carrusel de Promociones:** Tarjetas deslizables con flechas, indicadores y etiqueta de modalidad (*Envío y Local* o *Solo en el establecimiento*).
+- **Personalizador por pasos:** Barra de progreso (*"1 de 3 categorías seleccionadas"*), botones que indican opciones faltantes y selección visual de platillos/bebidas.
+- **Checkout completo:** Elección entre *A domicilio* / *Recoger aquí*, *Lo antes posible* / *Programar hora*, validación de nombre y WhatsApp a 10 dígitos, forma de pago y notas especiales.
+- **Confirmación y Tarjeta de Fidelidad:** Genera código de pedido, **palabra clave** para recoger/confirmar, suma sellos en el navegador y abre WhatsApp con el resumen listo.
 
-## Estructura del proyecto
-- `index.html`: Estructura del menú y platillos.
-- `styles.css`: Diseño visual, colores y adaptación móvil.
-- `script.js`: Lógica del carrito y envío de pedidos por WhatsApp.
-- `img/`: Carpeta donde puedes guardar tus propias fotografías y logotipo.
+## Cómo editar tu menú y número de WhatsApp
+Abre `menu-data.js` y modifica `window.RESTAURANT_CONFIG`:
+- `whatsappNumber`: Tu número con código de país sin `+` ni espacios (ejemplo: `"5214430000000"`).
+- `promotions`: Promociones y combos con sus pasos de personalización.
+- `categories` e `items`: Categorías, platillos, precios y opciones.
 
-## Cómo publicarlo en GitHub Pages
-1. Descomprime este archivo `.zip` y sube todos los archivos a un repositorio público en GitHub.
-2. En `script.js`, cambia `TELEFONO_WHATSAPP` por tu número real (ejemplo: `5214421234567`).
-3. En tu repositorio, ve a **Settings** > **Pages**.
-4. En **Source / Branch**, selecciona `main` y la carpeta `/ (root)`, luego haz clic en **Save**.
+## Publicar en GitHub Pages
+1. Sube `index.html`, `styles.css`, `menu-data.js`, `app.js` y `README.md` a la raíz de tu repositorio en GitHub.
+2. Entra a **Settings -> Pages**, elige la rama `main` y la carpeta `/ (root)`, y guarda.
