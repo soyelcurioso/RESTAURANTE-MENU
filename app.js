@@ -1,6 +1,7 @@
 (function () {
   const config = window.RESTAURANT_CONFIG || {};
   const currency = config.currency || "$";
+  const LAST_ORDER_KEY = `gohan_michoacano_last_order_${config.name || "default"}`;
 
   let activeCategory = "Todos";
   let searchQuery = "";
@@ -17,14 +18,22 @@
     categoryTabs: document.getElementById("category-tabs"),
     menuGrid: document.getElementById("menu-grid"),
     cartItems: document.getElementById("cart-items"),
+    repeatLastBtn: document.getElementById("repeat-last-btn"),
     clearCartBtn: document.getElementById("clear-cart-btn"),
     deliveryType: document.getElementById("delivery-type"),
     addressField: document.getElementById("address-field"),
     customerName: document.getElementById("customer-name"),
     customerAddress: document.getElementById("customer-address"),
     paymentMethod: document.getElementById("payment-method"),
+    cashChangeField: document.getElementById("cash-change-field"),
+    cashAmount: document.getElementById("cash-amount"),
     orderNote: document.getElementById("order-note"),
+    orderSubtotal: document.getElementById("order-subtotal"),
+    deliveryFeeRow: document.getElementById("delivery-fee-row"),
+    deliveryFeeAmount: document.getElementById("delivery-fee-amount"),
     orderTotal: document.getElementById("order-total"),
+    changeRow: document.getElementById("change-row"),
+    changeAmount: document.getElementById("change-amount"),
     waPreview: document.getElementById("wa-preview"),
     copyWaBtn: document.getElementById("copy-wa-btn"),
     sendWaBtn: document.getElementById("send-wa-btn"),
@@ -42,13 +51,96 @@
     return div.innerHTML;
   }
 
+  function getItemUnitPrice(entry) {
+    const base = Number(entry.basePrice ?? entry.price) || 0;
+    const extrasSum = (entry.extras || []).reduce((acc, ex) => acc + (Number(ex.price) || 0), 0);
+    return base + extrasSum;
+  }
+
+  function getSubtotal() {
+    return cart.reduce((sum, item) => sum + getItemUnitPrice(item) * item.qty, 0);
+  }
+
+  function getDeliveryFee(subtotal) {
+    if (cart.length === 0) return 0;
+    if (els.deliveryType.value !== "A domicilio") return 0;
+    const freeFrom = Number(config.freeDeliveryFrom) || 0;
+    const baseFee = Number(config.deliveryFee) || 0;
+    if (freeFrom > 0 && subtotal >= freeFrom) return 0;
+    return baseFee;
+  }
+
+  function getTotal() {
+    const subtotal = getSubtotal();
+    return subtotal + getDeliveryFee(subtotal);
+  }
+
+  function getChange(total) {
+    if (els.paymentMethod.value !== "Efectivo") return null;
+    const paid = parseFloat(els.cashAmount.value);
+    if (isNaN(paid) || paid <= 0) return null;
+    return paid - total;
+  }
+
+  function loadLastOrderButton() {
+    try {
+      const raw = localStorage.getItem(LAST_ORDER_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.cart) && parsed.cart.length > 0) {
+        els.repeatLastBtn.classList.remove("hidden");
+      }
+    } catch (_) {}
+  }
+
+  function saveLastOrder() {
+    try {
+      const payload = {
+        cart,
+        customerName: els.customerName.value.trim(),
+        deliveryType: els.deliveryType.value,
+        customerAddress: els.customerAddress.value.trim(),
+        paymentMethod: els.paymentMethod.value,
+        savedAt: Date.now()
+      };
+      localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(payload));
+      els.repeatLastBtn.classList.remove("hidden");
+    } catch (_) {}
+  }
+
+  function repeatLastOrder() {
+    try {
+      const raw = localStorage.getItem(LAST_ORDER_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.cart) || !parsed.cart.length) return;
+      cart = parsed.cart.map((item) => ({ ...item }));
+      if (parsed.customerName && !els.customerName.value) {
+        els.customerName.value = parsed.customerName;
+      }
+      if (parsed.deliveryType) {
+        els.deliveryType.value = parsed.deliveryType;
+        els.addressField.classList.toggle("hidden", els.deliveryType.value !== "A domicilio");
+      }
+      if (parsed.customerAddress && !els.customerAddress.value) {
+        els.customerAddress.value = parsed.customerAddress;
+      }
+      if (parsed.paymentMethod) {
+        els.paymentMethod.value = parsed.paymentMethod;
+        els.cashChangeField.classList.toggle("hidden", els.paymentMethod.value !== "Efectivo");
+      }
+      updateCartUI();
+    } catch (_) {}
+  }
+
   function initHeaderAndFooter() {
-    document.title = `${config.name || "Menú Digital"} — Pedidos por WhatsApp`;
-    els.storeName.textContent = config.name || "Restaurante";
+    const titleName = config.name || "Gohan Michoacano";
+    document.title = `${titleName} — Menú Digital y Pedidos por WhatsApp`;
+    els.storeName.textContent = titleName;
     els.storeSubtitle.textContent = config.subtitle || "";
     els.storeBadge.textContent = config.badge || "Menú";
     els.storeHours.textContent = config.hours || "";
-    els.footerInfo.textContent = `${config.name || "Restaurante"} · ${config.hours || ""}`;
+    els.footerInfo.textContent = `${titleName} · ${config.hours || ""}`;
     els.footerPhone.textContent = config.whatsappNumber
       ? `WhatsApp: +${config.whatsappNumber}`
       : "Configura tu número en menu-data.js";
@@ -80,7 +172,8 @@
 
     return items.filter((item) => {
       const matchesCat = activeCategory === "Todos" || item.category === activeCategory;
-      const haystack = `${item.name} ${item.description || ""} ${item.category || ""}`.toLowerCase();
+      const extrasText = (item.extras || []).map((e) => e.name).join(" ");
+      const haystack = `${item.name} ${item.description || ""} ${item.category || ""} ${extrasText}`.toLowerCase();
       const matchesSearch = !q || haystack.includes(q);
       return matchesCat && matchesSearch;
     });
@@ -115,11 +208,29 @@
         `
         : "";
 
+      const hasExtras = Array.isArray(item.extras) && item.extras.length > 0;
+      const extrasHtml = hasExtras
+        ? `
+          <div class="extras-group">
+            <span class="extras-title">Extras opcionales</span>
+            ${item.extras.map((ex, idx) => `
+              <label class="extra-item">
+                <span class="extra-left">
+                  <input type="checkbox" class="dish-extra-checkbox" data-extra-index="${idx}" />
+                  <span>${escapeHtml(ex.name)}</span>
+                </span>
+                <span class="extra-price">+${formatMoney(ex.price)}</span>
+              </label>
+            `).join("")}
+          </div>
+        `
+        : "";
+
       const noteHtml = item.allowNote
         ? `
           <label class="field">
             <span>Nota del platillo (opcional)</span>
-            <input type="text" class="dish-note-input" placeholder="Ej. Sin cebolla, bien cocido..." />
+            <input type="text" class="dish-note-input" placeholder="Ej. Sin cebolla, poco picante..." />
           </label>
         `
         : "";
@@ -134,6 +245,7 @@
           <p class="dish-desc">${escapeHtml(item.description || "")}</p>
           <div class="dish-options">
             ${optionsHtml}
+            ${extrasHtml}
             ${noteHtml}
             <button type="button" class="btn btn-primary add-btn">Agregar al pedido</button>
           </div>
@@ -144,17 +256,30 @@
       addBtn.addEventListener("click", () => {
         const selectEl = card.querySelector(".dish-option-select");
         const noteEl = card.querySelector(".dish-note-input");
+        const checkedBoxes = [...card.querySelectorAll(".dish-extra-checkbox:checked")];
+
         const selectedOption = selectEl ? selectEl.value : "";
         const customNote = noteEl ? noteEl.value.trim() : "";
+        const selectedExtras = checkedBoxes
+          .map((box) => {
+            const idx = Number(box.dataset.extraIndex);
+            const ex = (item.extras || [])[idx];
+            return ex ? { name: ex.name, price: Number(ex.price) || 0 } : null;
+          })
+          .filter(Boolean);
 
         addToCart({
           id: item.id,
           name: item.name,
-          price: Number(item.price) || 0,
+          basePrice: Number(item.price) || 0,
           option: selectedOption,
+          extras: selectedExtras,
           note: customNote
         });
 
+        checkedBoxes.forEach((box) => {
+          box.checked = false;
+        });
         if (noteEl) noteEl.value = "";
       });
 
@@ -162,9 +287,18 @@
     });
   }
 
+  function extrasKey(extras) {
+    return (extras || []).map((e) => `${e.name}:${e.price}`).join("|");
+  }
+
   function addToCart(entry) {
+    const targetExtrasKey = extrasKey(entry.extras);
     const existing = cart.find(
-      (c) => c.id === entry.id && c.option === entry.option && c.note === entry.note
+      (c) =>
+        c.id === entry.id &&
+        c.option === entry.option &&
+        c.note === entry.note &&
+        extrasKey(c.extras) === targetExtrasKey
     );
     if (existing) {
       existing.qty += 1;
@@ -185,18 +319,24 @@
   }
 
   function buildWhatsAppMessage() {
+    const storeTitle = config.name || "Gohan Michoacano";
     const lines = [];
-    lines.push(`Hola, me gustaría hacer un pedido en *${config.name || "el restaurante"}*:`);
+    lines.push(`Hola, me gustaría hacer un pedido en *${storeTitle}*:`);
     lines.push("");
 
     if (!cart.length) {
       lines.push("(Aún no has agregado platillos)");
     } else {
       cart.forEach((item, idx) => {
-        const subtotal = item.price * item.qty;
+        const unitPrice = getItemUnitPrice(item);
+        const subtotal = unitPrice * item.qty;
         lines.push(`${idx + 1}. *${item.qty}x ${item.name}* — ${formatMoney(subtotal)}`);
         if (item.option) {
           lines.push(`   • Opción: ${item.option}`);
+        }
+        if (item.extras && item.extras.length > 0) {
+          const extrasNames = item.extras.map((e) => `${e.name} (+${formatMoney(e.price)})`).join(", ");
+          lines.push(`   • Extras: ${extrasNames}`);
         }
         if (item.note) {
           lines.push(`   • Nota: ${item.note}`);
@@ -204,14 +344,23 @@
       });
     }
 
-    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const subtotal = getSubtotal();
+    const deliveryFee = getDeliveryFee(subtotal);
+    const total = subtotal + deliveryFee;
+    const change = getChange(total);
+
     lines.push("");
+    lines.push(`*Subtotal:* ${formatMoney(subtotal)}`);
+    if (els.deliveryType.value === "A domicilio") {
+      lines.push(`*Envío:* ${deliveryFee === 0 ? "Gratis" : formatMoney(deliveryFee)}`);
+    }
     lines.push(`*Total estimado:* ${formatMoney(total)}`);
 
     const delivery = els.deliveryType.value;
     const name = els.customerName.value.trim();
     const address = els.customerAddress.value.trim();
     const payment = els.paymentMethod.value;
+    const cashPaid = parseFloat(els.cashAmount.value);
     const note = els.orderNote.value.trim();
 
     lines.push(`*Entrega:* ${delivery}`);
@@ -222,6 +371,12 @@
       lines.push(`*Nombre:* ${name}`);
     }
     lines.push(`*Pago:* ${payment}`);
+    if (payment === "Efectivo" && !isNaN(cashPaid) && cashPaid > 0) {
+      lines.push(`*Paga con:* ${formatMoney(cashPaid)}`);
+      if (change !== null && change >= 0) {
+        lines.push(`*Cambio:* ${formatMoney(change)}`);
+      }
+    }
     if (note) {
       lines.push(`*Nota general:* ${note}`);
     }
@@ -232,31 +387,50 @@
 
   function updateCartUI() {
     const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
-    const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const subtotal = getSubtotal();
+    const deliveryFee = getDeliveryFee(subtotal);
+    const totalAmount = subtotal + deliveryFee;
+    const change = getChange(totalAmount);
 
     els.heroCartCount.textContent = String(totalCount);
+    els.orderSubtotal.textContent = formatMoney(subtotal);
+
+    const isDelivery = els.deliveryType.value === "A domicilio";
+    els.deliveryFeeRow.classList.toggle("hidden", !isDelivery || cart.length === 0);
+    els.deliveryFeeAmount.textContent = deliveryFee === 0 ? "Gratis" : formatMoney(deliveryFee);
+
     els.orderTotal.textContent = formatMoney(totalAmount);
 
+    const showChange = els.paymentMethod.value === "Efectivo" && change !== null && cart.length > 0;
+    els.changeRow.classList.toggle("hidden", !showChange);
+    if (showChange) {
+      els.changeAmount.textContent = change >= 0 ? formatMoney(change) : "Monto menor al total";
+    }
+
     if (!cart.length) {
-      els.cartItems.innerHTML = `<p class="empty-cart">Tu pedido está vacío. Agrega platillos desde el menú.</p>`;
+      els.cartItems.innerHTML = `<p class="empty-cart">Tu pedido está vacío. Agrega gohans o platillos desde el menú.</p>`;
     } else {
       els.cartItems.innerHTML = "";
       cart.forEach((item, index) => {
         const div = document.createElement("div");
         div.className = "cart-item";
 
+        const unitPrice = getItemUnitPrice(item);
         const details = [];
         if (item.option) details.push(`Opción: ${item.option}`);
+        if (item.extras && item.extras.length > 0) {
+          details.push(`Extras: ${item.extras.map((e) => e.name).join(", ")}`);
+        }
         if (item.note) details.push(`Nota: ${item.note}`);
 
         div.innerHTML = `
           <div class="cart-item-top">
             <span>${escapeHtml(item.name)}</span>
-            <span>${formatMoney(item.price * item.qty)}</span>
+            <span>${formatMoney(unitPrice * item.qty)}</span>
           </div>
           ${details.length ? `<div class="cart-item-meta">${escapeHtml(details.join(" · "))}</div>` : ""}
           <div class="cart-item-bottom">
-            <span class="cart-item-meta">${formatMoney(item.price)} c/u</span>
+            <span class="cart-item-meta">${formatMoney(unitPrice)} c/u</span>
             <div class="qty-controls">
               <button type="button" class="qty-btn dec-btn" aria-label="Restar cantidad">−</button>
               <span>${item.qty}</span>
@@ -275,10 +449,7 @@
     els.waPreview.value = message;
 
     const cleanPhone = String(config.whatsappNumber || "").replace(/\D/g, "");
-    if (cleanPhone && cart.length > 0) {
-      els.sendWaBtn.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
-      els.sendWaBtn.classList.remove("disabled");
-    } else if (cleanPhone) {
+    if (cleanPhone) {
       els.sendWaBtn.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
     } else {
       els.sendWaBtn.href = "#";
@@ -291,6 +462,8 @@
       renderMenu();
     });
 
+    els.repeatLastBtn.addEventListener("click", repeatLastOrder);
+
     els.clearCartBtn.addEventListener("click", () => {
       cart = [];
       updateCartUI();
@@ -302,7 +475,13 @@
       updateCartUI();
     });
 
-    [els.customerName, els.customerAddress, els.paymentMethod, els.orderNote].forEach((input) => {
+    els.paymentMethod.addEventListener("change", () => {
+      const isCash = els.paymentMethod.value === "Efectivo";
+      els.cashChangeField.classList.toggle("hidden", !isCash);
+      updateCartUI();
+    });
+
+    [els.customerName, els.customerAddress, els.cashAmount, els.orderNote].forEach((input) => {
       input.addEventListener("input", updateCartUI);
       input.addEventListener("change", updateCartUI);
     });
@@ -332,7 +511,9 @@
       if (!cart.length) {
         e.preventDefault();
         alert("Agrega al menos un platillo a tu pedido antes de enviarlo por WhatsApp.");
+        return;
       }
+      saveLastOrder();
     });
 
     els.openCartHero.addEventListener("click", () => {
@@ -341,6 +522,7 @@
   }
 
   initHeaderAndFooter();
+  loadLastOrderButton();
   renderCategories();
   renderMenu();
   updateCartUI();
